@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>حاسبة الدخول الوزاري</title>
+    
+    <!-- خط تجول المتطور من جوجل -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    
+    <!-- مكتبة الأيقونات -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Tajawal', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* إخفاء أسهم الأرقام من حقول الإدخال */
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type="number"] {
+            -moz-appearance: textfield;
+        }
+        
+        /* تأثيرات الحركة السلسة */
+        .fade-in { animation: fadeIn 0.4s ease-out forwards; }
+        .slide-up { animation: slideUp 0.4s ease-out forwards; }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.04);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen relative pb-24 selection:bg-primary-100 selection:text-primary-700">
+
+    <!-- خلفية جمالية -->
+    <div class="fixed top-0 left-0 w-full h-96 bg-gradient-to-br from-indigo-600 via-primary-600 to-violet-700 z-0 rounded-b-[3rem] shadow-2xl shadow-primary-900/20"></div>
+
+    <!-- المحتوى الرئيسي -->
+    <div class="relative z-10 max-w-2xl mx-auto px-4 pt-8">
+        
+        <!-- الترويسة -->
+        <header class="text-center mb-8 fade-in">
+            <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-white/20 backdrop-blur-md border border-white/30 text-white mb-4 shadow-xl">
+                <i class="ph ph-graduation-cap text-4xl"></i>
+            </div>
+            <h1 class="text-3xl font-extrabold text-white mb-2 tracking-tight">الدخول الوزاري</h1>
+            <p class="text-indigo-100 font-medium text-sm">أداة ذكية لحساب السعي ومعرفة موقفك بدقة</p>
+        </header>
+
+        <!-- نافذة التنبيه -->
+        <div class="glass-card rounded-3xl p-5 mb-8 flex gap-4 items-start slide-up" style="animation-delay: 0.1s;">
+            <div class="bg-indigo-100 text-indigo-600 p-2.5 rounded-2xl shrink-0">
+                <i class="ph ph-info text-xl"></i>
+            </div>
+            <div>
+                <h3 class="font-bold text-slate-800 mb-1">معلومة سريعة</h3>
+                <p class="text-sm text-slate-600 leading-relaxed">
+                    الدخول للوزاري يتطلب النجاح أو الرسوب بـ <span class="font-bold text-primary-600">3 مواد كحد أقصى</span>.
+                    النجاح يشمل قرار الـ 10 درجات (يعني السعي من 40 فما فوق يعتبر ناجح بالقرار).
+                </p>
+            </div>
+        </div>
+
+        <!-- أزرار التبديل (Tabs) -->
+        <div class="bg-white/60 backdrop-blur-md p-1.5 rounded-2xl flex shadow-sm mb-6 slide-up" style="animation-delay: 0.2s;">
+            <button onclick="switchTab('tab1')" id="btn-tab1" class="flex-1 py-3.5 px-4 rounded-xl text-sm font-bold flex justify-center items-center gap-2 transition-all duration-300 bg-white text-primary-700 shadow-md">
+                <i class="ph ph-calculator text-lg"></i> شقد أحتاج؟
+            </button>
+            <button onclick="switchTab('tab2')" id="btn-tab2" class="flex-1 py-3.5 px-4 rounded-xl text-sm font-bold flex justify-center items-center gap-2 transition-all duration-300 text-slate-500 hover:text-slate-800">
+                <i class="ph ph-books text-lg"></i> النتيجة النهائية
+            </button>
+        </div>
+
+        <!-- الحاوية الأولى: حساب شقد يحتاج -->
+        <div id="tab1-content" class="space-y-4">
+            <!-- سيتم توليد البطاقات هنا بواسطة جافاسكربت -->
+        </div>
+
+        <!-- الحاوية الثانية: حساب الدخول الكلي -->
+        <div id="tab2-content" class="space-y-4 hidden">
+            <!-- سيتم توليد البطاقات هنا بواسطة جافاسكربت -->
+            
+            <div class="pt-6">
+                <button onclick="calculateFinal()" class="w-full bg-gradient-to-l from-indigo-600 to-primary-600 hover:from-indigo-700 hover:to-primary-700 text-white font-bold text-lg py-4 rounded-2xl shadow-lg shadow-primary-500/30 transition-all flex justify-center items-center gap-3">
+                    <i class="ph ph-magic-wand text-2xl"></i>
+                    احسب النتيجة النهائية للدخول
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- نافذة النتيجة المنبثقة (Modal) -->
+    <div id="result-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 hidden">
+        <!-- خلفية داكنة -->
+        <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity" onclick="closeModal()"></div>
+        
+        <!-- محتوى النافذة -->
+        <div class="bg-white w-full max-w-lg rounded-[2.5rem] shadow-2xl relative z-10 overflow-hidden slide-up">
+            <!-- الهيدر الملون -->
+            <div id="modal-header" class="pt-10 pb-8 px-8 text-center bg-slate-50">
+                <div id="modal-icon-container" class="w-20 h-20 mx-auto rounded-full flex items-center justify-center mb-4 shadow-lg shadow-green-500/20 bg-green-100 text-green-500">
+                    <i id="modal-icon" class="ph ph-check-circle text-4xl"></i>
+                </div>
+                <h2 class="text-2xl font-black text-slate-800 mb-2">النتيجة النهائية</h2>
+                <p id="modal-status" class="text-lg font-bold text-green-600">مؤهل للدخول الوزاري</p>
+            </div>
+
+            <div class="p-8 space-y-6">
+                <!-- قسم الناجحون -->
+                <div id="passed-section" class="hidden">
+                    <h4 class="text-sm font-bold text-slate-500 mb-3 flex items-center gap-2">
+                        <i class="ph ph-check-circle text-green-500"></i> المواد المجتازها:
+                    </h4>
+                    <div id="passed-list" class="flex flex-wrap gap-2"></div>
+                </div>
+
+                <!-- قسم الراسبون -->
+                <div id="failed-section" class="hidden">
+                    <h4 class="text-sm font-bold text-slate-500 mb-3 flex items-center gap-2">
+                        <i class="ph ph-warning-circle text-red-500"></i> المواد الراسب بها:
+                    </h4>
+                    <div id="failed-list" class="flex flex-wrap gap-2"></div>
+                </div>
+
+                <button onclick="closeModal()" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold py-3.5 rounded-2xl transition-colors mt-4">
+                    إغلاق ومراجعة الدرجات
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // تعريف المواد الدراسية
+        const subjects = [
+            { id: 'islamic', name: 'التربية الإسلامية', icon: 'mosque', color: 'emerald' },
+            { id: 'arabic', name: 'اللغة العربية', icon: 'text-aa', color: 'blue' },
+            { id: 'english', name: 'اللغة الإنكليزية', icon: 'translate', color: 'indigo' },
+            { id: 'math', name: 'الرياضيات', icon: 'function', color: 'violet' },
+            { id: 'biology', name: 'الأحياء', icon: 'dna', color: 'green' },
+            { id: 'chemistry', name: 'الكيمياء', icon: 'flask', color: 'orange' },
+            { id: 'physics', name: 'الفيزياء', icon: 'atom', color: 'red' },
+        ];
+
+        // البيانات المركزية
+        const gradesData = {};
+        subjects.forEach(sub => {
+            gradesData[sub.id] = { t1: '', my: '', t2: '' };
+        });
+
+        // 1. تبديل التبويبات
+        function switchTab(tabId) {
+            const tab1Content = document.getElementById('tab1-content');
+            const tab2Content = document.getElementById('tab2-content');
+            const btnTab1 = document.getElementById('btn-tab1');
+            const btnTab2 = document.getElementById('btn-tab2');
+
+            const activeBtnClasses = "bg-white text-primary-700 shadow-md";
+            const inactiveBtnClasses = "text-slate-500 hover:text-slate-800 bg-transparent shadow-none";
+
+            if (tabId === 'tab1') {
+                tab1Content.classList.remove('hidden');
+                tab2Content.classList.add('hidden');
+                
+                btnTab1.className = `flex-1 py-3.5 px-4 rounded-xl text-sm font-bold flex justify-center items-center gap-2 transition-all duration-300 ${activeBtnClasses}`;
+                btnTab2.className = `flex-1 py-3.5 px-4 rounded-xl text-sm font-bold flex justify-center items-center gap-2 transition-all duration-300 ${inactiveBtnClasses}`;
+            } else {
+                tab1Content.classList.add('hidden');
+                tab2Content.classList.remove('hidden');
+                
+                btnTab2.className = `flex-1 py-3.5 px-4 rounded-xl text-sm font-bold flex justify-center items-center gap-2 transition-all duration-300 ${activeBtnClasses}`;
+                btnTab1.className = `flex-1 py-3.5 px-4 rounded-xl text-sm font-bold flex justify-center items-center gap-2 transition-all duration-300 ${inactiveBtnClasses}`;
+            }
+        }
+
+        // 2. تحديث البيانات عند الكتابة
+        function handleInput(subjectId, term, value) {
+            let val = parseInt(value);
+            if (isNaN(val)) val = '';
+            if (val !== '' && val > 100) val = 100;
+            if (val !== '' && val < 0) val = 0;
+
+            gradesData[subjectId][term] = val;
+
+            // مزامنة الحقول في كلتا الواجهتين
+            document.querySelectorAll(`.input-${subjectId}-${term}`).forEach(input => {
+                if (document.activeElement !== input) {
+                    input.value = val;
+                }
+            });
+
+            // تحديث نتيجة الميزة الأولى فوراً
+            if (term === 't1' || term === 'my') {
+                updateTab1Result(subjectId);
+            }
+        }
+
+        // 3. بناء الواجهات
+        function buildUI() {
+            const tab1Container = document.getElementById('tab1-content');
+            const tab2Container = document.getElementById('tab2-content');
+            let delay = 0.3;
+
+            subjects.forEach(sub => {
+                // --- Tab 1 Card ---
+                const card1 = document.createElement('div');
+                card1.className = `glass-card rounded-3xl p-6 slide-up`;
+                card1.style.animationDelay = `${delay}s`;
+                card1.innerHTML = `
+                    <div class="flex items-center gap-3 mb-5">
+                        <div class="w-10 h-10 rounded-xl bg-${sub.color}-100 text-${sub.color}-600 flex items-center justify-center">
+                            <i class="ph ph-${sub.icon} text-2xl"></i>
+                        </div>
+                        <h3 class="font-bold text-lg text-slate-800">${sub.name}</h3>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-4 mb-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 mb-2">الفصل الأول</label>
+                            <input type="number" placeholder="من 100" 
+                                class="input-${sub.id}-t1 w-full bg-slate-50/50 border border-slate-200 rounded-2xl px-4 py-3 text-lg font-bold text-center text-slate-800 focus:outline-none focus:ring-2 focus:ring-${sub.color}-500 focus:bg-white transition-all"
+                                oninput="handleInput('${sub.id}', 't1', this.value)">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 mb-2">نصف السنة</label>
+                            <input type="number" placeholder="من 100" 
+                                class="input-${sub.id}-my w-full bg-slate-50/50 border border-slate-200 rounded-2xl px-4 py-3 text-lg font-bold text-center text-slate-800 focus:outline-none focus:ring-2 focus:ring-${sub.color}-500 focus:bg-white transition-all"
+                                oninput="handleInput('${sub.id}', 'my', this.value)">
+                        </div>
+                    </div>
+                    <div id="result-${sub.id}" class="hidden mt-4 p-4 rounded-2xl text-sm font-bold flex gap-3 items-start transition-all">
+                        <!-- النتيجة ستظهر هنا -->
+                    </div>
+                `;
+                tab1Container.appendChild(card1);
+
+                // --- Tab 2 Card ---
+                const card2 = document.createElement('div');
+                card2.className = `glass-card rounded-3xl p-6`;
+                card2.innerHTML = `
+                    <div class="flex items-center gap-3 mb-5">
+                        <div class="w-8 h-8 rounded-lg bg-${sub.color}-100 text-${sub.color}-600 flex items-center justify-center">
+                            <i class="ph ph-${sub.icon} text-xl"></i>
+                        </div>
+                        <h3 class="font-bold text-base text-slate-800">${sub.name}</h3>
+                    </div>
+                    
+                    <div class="grid grid-cols-3 gap-3">
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-500 mb-1 text-center">فصل 1</label>
+                            <input type="number" 
+                                class="input-${sub.id}-t1 w-full bg-slate-50/50 border border-slate-200 rounded-xl px-2 py-2.5 text-base font-bold text-center text-slate-800 focus:outline-none focus:ring-2 focus:ring-${sub.color}-500 focus:bg-white"
+                                oninput="handleInput('${sub.id}', 't1', this.value)">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-500 mb-1 text-center">نصف السنة</label>
+                            <input type="number" 
+                                class="input-${sub.id}-my w-full bg-slate-50/50 border border-slate-200 rounded-xl px-2 py-2.5 text-base font-bold text-center text-slate-800 focus:outline-none focus:ring-2 focus:ring-${sub.color}-500 focus:bg-white"
+                                oninput="handleInput('${sub.id}', 'my', this.value)">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-primary-600 mb-1 text-center">فصل 2</label>
+                            <input type="number" placeholder="أدخل"
+                                class="input-${sub.id}-t2 w-full bg-primary-50 border border-primary-200 rounded-xl px-2 py-2.5 text-base font-bold text-center text-primary-800 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:bg-white shadow-inner"
+                                oninput="handleInput('${sub.id}', 't2', this.value)">
+                        </div>
+                    </div>
+                `;
+                tab2Container.appendChild(card2);
+
+                delay += 0.05;
+            });
+        }
+
+        // 5. المنطق الجديد والمحدث للميزة الأولى (بدون أرقام خيالية فوق 100)
+        function updateTab1Result(subjectId) {
+            const t1 = gradesData[subjectId].t1;
+            const my = gradesData[subjectId].my;
+            const resultDiv = document.getElementById(`result-${subjectId}`);
+
+            if (t1 === '' || my === '') {
+                resultDiv.classList.add('hidden');
+                return;
+            }
+
+            const sum = parseInt(t1) + parseInt(my);
+            const neededFor50 = 150 - sum;
+            const neededFor40 = 120 - sum;
+
+            // تفريغ الألوان القديمة
+            resultDiv.classList.remove(
+                'hidden', 
+                'bg-emerald-50', 'text-emerald-700', 
+                'bg-green-50', 'text-green-700', 
+                'bg-orange-50', 'text-orange-700', 
+                'bg-red-50', 'text-red-700',
+                'bg-blue-50', 'text-blue-700'
+            );
+
+            let icon = '';
+            let text = '';
+
+            if (sum >= 150) {
+                // ضامن النجاح الصافي
+                resultDiv.classList.add('bg-emerald-50', 'text-emerald-700');
+                icon = '<i class="ph ph-check-circle text-xl shrink-0 mt-0.5"></i>';
+                text = 'ألف مبروك! ضامن النجاح الصافي بهاي المادة 100% (حتى لو تاخذ صفر بالثاني).';
+            } 
+            else if (sum >= 120) {
+                // ضامن النجاح بالقرار
+                resultDiv.classList.add('bg-green-50', 'text-green-700');
+                icon = '<i class="ph ph-shield-check text-xl shrink-0 mt-0.5"></i>';
+                text = 'ضامن النجاح بالقرار! (حتى لو تاخذ صفر بالثاني، سعيك راح يصير 40 وينجبر بقرار الـ 10 درجات).';
+            } 
+            else if (neededFor40 > 100) {
+                // مستحيل ينجح حتى بالقرار
+                resultDiv.classList.add('bg-red-50', 'text-red-700');
+                icon = '<i class="ph ph-x-circle text-xl shrink-0 mt-0.5"></i>';
+                text = 'للأسف، رياضياً مستحيل تنجح بهاي المادة (تحتاج فوق الـ 100). لا تضوج، خليها وحدة من الدروس الـ 3 المسموح ترسب بيها وركز على الباقيات!';
+            } 
+            else if (neededFor50 > 100 && neededFor40 <= 100) {
+                // مستحيل ينجح صافي، بس يقدر ينجح بالقرار
+                resultDiv.classList.add('bg-orange-50', 'text-orange-700');
+                icon = '<i class="ph ph-warning-circle text-xl shrink-0 mt-0.5"></i>';
+                text = `النجاح الصافي مستحيل، بس أملك موجود تنجح بـ (القرار) إذا شديت حيلك وجبت <span class="text-xl font-black mx-1">${neededFor40}</span> بالفصل الثاني!`;
+            } 
+            else {
+                // يحتاج درجات طبيعية (أقل من 100)
+                resultDiv.classList.add('bg-blue-50', 'text-blue-700');
+                icon = '<i class="ph ph-target text-xl shrink-0 mt-0.5"></i>';
+                text = `تحتاج <span class="text-xl font-black mx-1">${neededFor50}</span> للنجاح الصافي، أو <span class="text-xl font-black mx-1">${neededFor40}</span> للنجاح بالقرار (سعي 40).`;
+            }
+
+            resultDiv.innerHTML = `${icon} <p class="leading-relaxed w-full">${text}</p>`;
+        }
+
+        // 6. حساب النتيجة النهائية وعرض المودال
+        function calculateFinal() {
+            let failedSubjects = [];
+            let passedSubjects = [];
+            let incomplete = false;
+
+            subjects.forEach(sub => {
+                const g = gradesData[sub.id];
+                if (g.t1 === '' || g.my === '' || g.t2 === '') {
+                    incomplete = true;
+                    return;
+                }
+
+                const sum = parseInt(g.t1) + parseInt(g.my) + parseInt(g.t2);
+                const avg = Math.floor(sum / 3);
+
+                if (avg >= 50) {
+                    passedSubjects.push({ name: sub.name, avg: avg, decision: false });
+                } else if (avg >= 40) {
+                    passedSubjects.push({ name: sub.name, avg: avg, decision: true });
+                } else {
+                    failedSubjects.push({ name: sub.name, avg: avg });
+                }
+            });
+
+            if (incomplete) {
+                alert("رجاءً تأكد من كتابة جميع الدرجات (الفصل الأول، نصف السنة، الفصل الثاني) لكل المواد حتى نحسبلك النتيجة صح.");
+                return;
+            }
+
+            const failedCount = failedSubjects.length;
+            const isEntered = failedCount <= 3;
+
+            // تحديث محتوى المودال
+            const modalHeader = document.getElementById('modal-header');
+            const modalIconContainer = document.getElementById('modal-icon-container');
+            const modalIcon = document.getElementById('modal-icon');
+            const modalStatus = document.getElementById('modal-status');
+            
+            const passedSection = document.getElementById('passed-section');
+            const failedSection = document.getElementById('failed-section');
+            const passedList = document.getElementById('passed-list');
+            const failedList = document.getElementById('failed-list');
+
+            // تصفير القوائم
+            passedList.innerHTML = '';
+            failedList.innerHTML = '';
+
+            if (isEntered) {
+                modalHeader.className = "pt-10 pb-8 px-8 text-center bg-green-50/50";
+                modalIconContainer.className = "w-20 h-20 mx-auto rounded-full flex items-center justify-center mb-4 shadow-lg shadow-green-500/30 bg-green-500 text-white";
+                modalIcon.className = "ph ph-party text-4xl";
+                modalStatus.className = "text-lg font-bold text-green-600";
+                
+                if (failedCount === 0) {
+                    modalStatus.innerText = "ألف مبروك! مؤهل للدخول (ناجح بكل المواد)";
+                } else {
+                    modalStatus.innerText = `مؤهل للدخول الوزاري (مكمل بـ ${failedCount} مواد)`;
+                }
+            } else {
+                modalHeader.className = "pt-10 pb-8 px-8 text-center bg-red-50/50";
+                modalIconContainer.className = "w-20 h-20 mx-auto rounded-full flex items-center justify-center mb-4 shadow-lg shadow-red-500/30 bg-red-500 text-white";
+                modalIcon.className = "ph ph-x-circle text-4xl";
+                modalStatus.className = "text-lg font-bold text-red-600";
+                modalStatus.innerText = `غير مؤهل للدخول (راسب بـ ${failedCount} مواد، المسموح 3)`;
+            }
+
+            // تعبئة المواد
+            if (passedSubjects.length > 0) {
+                passedSection.classList.remove('hidden');
+                passedSubjects.forEach(s => {
+                    const badge = document.createElement('span');
+                    if (s.decision) {
+                        badge.className = "bg-yellow-50 text-yellow-700 border border-yellow-200 px-3 py-1.5 rounded-xl text-sm font-bold flex items-center gap-1";
+                        badge.innerHTML = `${s.name} <span class="bg-yellow-200 text-yellow-800 px-1.5 rounded-md text-xs ml-1">${s.avg}</span> (قرار)`;
+                    } else {
+                        badge.className = "bg-green-50 text-green-700 border border-green-200 px-3 py-1.5 rounded-xl text-sm font-bold flex items-center gap-1";
+                        badge.innerHTML = `${s.name} <span class="bg-green-200 text-green-800 px-1.5 rounded-md text-xs ml-1">${s.avg}</span>`;
+                    }
+                    passedList.appendChild(badge);
+                });
+            } else {
+                passedSection.classList.add('hidden');
+            }
+
+            if (failedSubjects.length > 0) {
+                failedSection.classList.remove('hidden');
+                failedSubjects.forEach(s => {
+                    const badge = document.createElement('span');
+                    badge.className = "bg-red-50 text-red-700 border border-red-200 px-3 py-1.5 rounded-xl text-sm font-bold flex items-center gap-1";
+                    badge.innerHTML = `${s.name} <span class="bg-red-200 text-red-800 px-1.5 rounded-md text-xs ml-1">${s.avg}</span>`;
+                    failedList.appendChild(badge);
+                });
+            } else {
+                failedSection.classList.add('hidden');
+            }
+
+            // إظهار المودال
+            document.getElementById('result-modal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('result-modal').classList.add('hidden');
+        }
+
+        // بدء التشغيل عند تحميل الصفحة
+        window.onload = buildUI;
+
+    </script>
+</body>
+</html>
